@@ -1,0 +1,669 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#fffdf8">
+  <meta name="description" content="鼓谱工坊：完全离线的歌词非洲鼓鼓谱编辑器。手动排版歌词与鼓点，按分页导出多页 A4 高清图片或 PDF。">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="鼓谱工坊">
+  <meta name="format-detection" content="telephone=no">
+  <title>鼓谱工坊 · 离线鼓谱编辑器</title>
+  <!-- manifest 链接由 app.js 在 http(s) 下动态加入：直接 file:// 打开时避免浏览器报 CORS 噪声 -->
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h9M18 7h2M4 17h2M11 17h9"/><circle cx="15.5" cy="7" r="2.2"/><circle cx="8.5" cy="17" r="2.2"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12s3.5-6.2 9.5-6.2 9.5 6.2 9.5 6.2-3.5 6.2-9.5 6.2S2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.7"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m0 0 4.2-4.2M12 15l-4.2-4.2M4 20h16"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.3" cy="9.3" r="1.4"/><path d="m21 15-5-5L5 20"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h6"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19.2 8.8a1.6 1.6 0 0 0 0-2.3l-1.7-1.7a1.6 1.6 0 0 0-2.3 0L4 16z"/><path d="m13.5 6.5 4 4"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6.5 7l.9 13h9.2l.9-13M10 11v5.5M14 11v5.5"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.3 4.2L19 6.5"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2.6 20h18.8L12 3Z"/><path d="M12 9v5M12 17.2h.01"/></symbol>
+    <symbol id="i-archive" viewBox="0 0 24 24"><path d="M4 8.5h16v11H4zM3 4.5h18v4H3zM9.5 12.5h5"/></symbol>
+    <symbol id="i-clipboard" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="16" rx="2"/><path d="M9 5V3.5h6V5M8.5 11h7M8.5 15h7"/></symbol>
+    <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m14.5 5-7 7 7 7"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9.5 5 7 7-7 7"/></symbol>
+    <symbol id="i-select" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 2.8 2.8L16.5 9"/></symbol>
+    <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18h1.4a1.8 1.8 0 0 0 1.3-3.1 1.8 1.8 0 0 1 1.3-3.1H18a3 3 0 0 0 3-3A8.8 8.8 0 0 0 12 3Z"/><circle cx="7.7" cy="11.4" r=".9"/><circle cx="10.5" cy="7.8" r=".9"/><circle cx="15" cy="8.2" r=".9"/></symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></symbol>
+  </svg>
+
+  <div class="app" id="app">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand" aria-label="鼓谱工坊">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <span class="brand-copy">
+            <span class="brand-name">鼓谱工坊</span>
+            <span class="brand-sub">离线鼓谱编辑器</span>
+          </span>
+        </div>
+
+        <button class="title-button" id="titleButton" type="button" aria-label="修改歌曲标题" title="点击修改歌曲标题">
+          <span class="title-kicker">当前曲谱</span>
+          <span class="title-row">
+            <strong id="titleText" class="is-placeholder">点击填写歌曲名</strong>
+            <span class="title-edit">
+              <svg class="icon" aria-hidden="true"><use href="#i-edit"></use></svg>
+              <span class="title-edit-text">修改标题</span>
+            </span>
+          </span>
+        </button>
+
+        <div class="top-actions">
+          <span class="save-state" id="saveState"><i aria-hidden="true"></i><span id="saveText">已自动保存</span></span>
+          <button class="btn btn--quiet top-drafts" id="topDraftsBtn" type="button">
+            <svg class="icon" aria-hidden="true"><use href="#i-archive"></use></svg>
+            <span>草稿箱</span>
+            <span class="count-badge" id="draftCountBadge" hidden>0</span>
+          </button>
+          <button class="btn btn--quiet top-settings" id="topSettingsBtn" type="button">
+            <svg class="icon" aria-hidden="true"><use href="#i-sliders"></use></svg>
+            <span>设置</span>
+          </button>
+          <button class="btn btn--ink top-export" id="topExportBtn" type="button">
+            <span>预览导出</span>
+            <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- 上次编辑已自动恢复时的非阻塞提示条 -->
+    <div class="resume-bar" id="resumeBar" hidden>
+      <div class="resume-copy">
+        <span class="resume-icon" aria-hidden="true"><svg class="icon"><use href="#i-archive"></use></svg></span>
+        <span>上次编辑已自动恢复：<strong id="resumeName">未保存的编辑</strong><span class="resume-time" id="resumeTime"></span></span>
+      </div>
+      <div class="resume-actions">
+        <button class="resume-btn resume-btn--primary" id="resumeContinueBtn" type="button">继续编辑</button>
+        <button class="resume-btn" id="resumeDraftsBtn" type="button">打开草稿箱</button>
+      </div>
+    </div>
+
+    <main class="workspace">
+      <section class="editor-pane" id="editorPane" aria-label="曲谱编辑区">
+        <div class="editor-head">
+          <div class="editor-heading">
+            <span class="section-kicker"><span class="kicker-no">01</span> 曲谱编辑</span>
+            <h1>把每一句，排成自己的节奏</h1>
+            <p class="editor-hint">按住歌词字左右拖动，它和后面的歌词一起移动；用每行下方滑条横向查看长歌词；从右侧拖入鼓点，拖动已有鼓点可移位，上下拖出可删除。</p>
+            <div class="editor-actions">
+              <button class="btn btn--clay btn--compact add-line-btn" id="addLineBtn" type="button" data-testid="add-line">
+                <svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg>
+                <span class="label-wide">添加一行</span><span class="label-short">添加</span>
+              </button>
+              <button class="btn btn--outline btn--compact" id="pasteLyricsBtn" type="button">
+                <svg class="icon" aria-hidden="true"><use href="#i-clipboard"></use></svg>
+                <span class="label-wide">粘贴整段歌词</span><span class="label-short">粘贴</span>
+              </button>
+              <button class="btn btn--quiet btn--compact" id="multiSelectBtn" type="button" aria-pressed="false">
+                <svg class="icon" aria-hidden="true"><use href="#i-select"></use></svg>
+                <span>多选</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 多选模式工具栏（替代上方操作按钮） -->
+        <div class="multi-toolbar" id="multiToolbar" hidden>
+          <span class="multi-count" id="multiCount">已选 0 行</span>
+          <div class="multi-actions">
+            <button class="multi-btn" id="selectAllBtn" type="button">全选</button>
+            <button class="multi-btn" id="clearSelectionBtn" type="button">清空</button>
+            <button class="btn btn--danger btn--compact multi-delete-btn" id="deleteSelectedBtn" type="button" disabled>删除选中</button>
+            <button class="multi-btn" id="exitMultiBtn" type="button">退出多选</button>
+          </div>
+        </div>
+
+        <!-- 分页提示条 -->
+        <div class="pagination-strip" id="paginationStrip">
+          <span class="pagination-copy"><svg class="icon" aria-hidden="true"><use href="#i-file"></use></svg><span id="paginationText">每页 24 行 · 共 1 页</span></span>
+          <button class="pagination-quick" id="quickPaginationBtn" type="button">调整每页行数</button>
+        </div>
+
+        <div class="score-scroll" id="scoreScroll" tabindex="-1">
+          <div class="score-list" id="scoreList" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <aside class="palette-pane" id="palettePane" aria-label="鼓点选择区">
+        <div class="palette-head">
+          <span class="section-kicker section-kicker--palette"><span class="kicker-no kicker-no--clay">02</span> 鼓点</span>
+          <h2>待选符号</h2>
+          <button class="palette-add" id="addBeatBtn" type="button" data-testid="add-beat">
+            <span class="palette-add-plus" aria-hidden="true">＋</span>
+            <span>新增符号</span>
+          </button>
+          <button class="palette-manage-btn" id="managePaletteBtn" type="button" aria-pressed="false" hidden>管理</button>
+        </div>
+        <div class="palette-scroll" id="paletteScroll">
+          <div class="palette-inner">
+            <p class="palette-tip">按住符号向左拖到鼓点行。贴近已有鼓点可连写。</p>
+            <div class="palette-list" id="paletteList" role="group" aria-label="待拖动鼓点符号"></div>
+            <p class="palette-empty" id="paletteEmpty">还没有待选符号。点上方“新增符号”，任意文字或符号都可以。</p>
+            <div class="palette-note">
+              <span>连写示例：S + s + s → Sss</span>
+              <span>点击“管理”可删除待选符号</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="bottombar">
+      <div class="bottom-summary">
+        <span class="bottom-strong"><span id="lineCount">1</span> 行</span>
+        <span class="bottom-sub" id="layoutSummary">双栏 A4 · 每页 24 行 · 共 1 页</span>
+      </div>
+      <div class="bottom-actions">
+        <button class="btn btn--ghost bottom-settings-btn" id="bottomSettingsBtn" type="button">
+          <svg class="icon" aria-hidden="true"><use href="#i-sliders"></use></svg>
+          <span>设置</span>
+        </button>
+        <button class="btn btn--primary bottom-export-btn" id="bottomExportBtn" type="button" data-testid="open-preview">
+          <span>完成 · 预览并导出</span>
+          <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- 仅窄屏手机竖屏时显示：必须横屏后才能进入编辑 -->
+  <div class="orientation-gate" id="orientationGate" hidden role="dialog" aria-modal="true" aria-labelledby="orientationTitle" aria-describedby="orientationDesc">
+    <div class="orientation-gate-card">
+      <span class="orientation-phone" aria-hidden="true">
+        <span class="orientation-phone-screen"></span>
+      </span>
+      <span class="modal-kicker">横屏体验</span>
+      <h2 id="orientationTitle">请横屏使用</h2>
+      <p id="orientationDesc">把手机横过来，编辑区与鼓点待选区会左右并肩展开，拖字、落点和连写都会更准确。</p>
+      <p class="orientation-gate-note">平板 / iPad 可直接竖屏使用，不会出现此提示。</p>
+      <button class="btn btn--ink orientation-lock-btn" id="orientationLockBtn" type="button" hidden>尝试锁定横屏</button>
+    </div>
+  </div>
+
+  <!-- 拖拽浮层：不接收指针事件，不会遮挡落点判断 -->
+  <div class="drag-ghost" id="dragGhost" hidden aria-hidden="true"></div>
+  <div class="drag-badge" id="dragBadge" hidden aria-hidden="true"></div>
+  <div class="beat-bubble" id="beatBubble" hidden aria-hidden="true"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <span class="beat-font-probe" id="beatFontProbe" aria-hidden="true">B</span>
+
+  <!-- 修改标题 -->
+  <div class="modal-layer" id="titleModal" hidden>
+    <div class="modal-backdrop" data-close-modal="title"></div>
+    <section class="modal-card modal-card--small" role="dialog" aria-modal="true" aria-labelledby="titleModalHeading">
+      <button class="modal-close" type="button" data-close-modal="title" aria-label="关闭标题编辑">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
+      </button>
+      <span class="modal-kicker">曲谱标题</span>
+      <h2 id="titleModalHeading">这首歌，叫什么？</h2>
+      <p class="modal-desc">标题会以醒目的大字居中显示在每页 A4 顶部；留空则成品不显示标题。</p>
+      <form id="titleForm" novalidate>
+        <label class="field-label" for="titleInput">歌曲名</label>
+        <div class="input-shell">
+          <input id="titleInput" name="title" type="text" maxlength="24" autocomplete="off" placeholder="输入歌曲名称（可留空）" aria-describedby="titleError">
+          <span class="char-count"><span id="titleCount">0</span>/24</span>
+        </div>
+        <p class="form-error" id="titleError" role="alert" hidden></p>
+        <div class="modal-actions">
+          <button class="btn btn--ghost" type="button" data-close-modal="title">取消</button>
+          <button class="btn btn--ink" type="submit">保存标题</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <!-- 新增待选鼓点符号 -->
+  <div class="modal-layer" id="beatModal" hidden>
+    <div class="modal-backdrop" data-close-modal="beat"></div>
+    <section class="modal-card modal-card--small" role="dialog" aria-modal="true" aria-labelledby="beatModalHeading">
+      <button class="modal-close" type="button" data-close-modal="beat" aria-label="关闭新增鼓点">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
+      </button>
+      <span class="modal-kicker">新增待选符号</span>
+      <h2 id="beatModalHeading">加一个自己的鼓点。</h2>
+      <p class="modal-desc">输入<strong>任意非空符号文本</strong>，最多 12 个字符。比如 B、Sss、咚、+、○ 或“重音”。不限制为字母数字；显示时保持纯文本，不加边框、底色或阴影。</p>
+      <form id="beatForm" novalidate>
+        <label class="field-label" for="beatInput">鼓点符号</label>
+        <div class="symbol-input-shell">
+          <input id="beatInput" name="symbol" type="text" maxlength="24" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="例如：咚 / Sss / +" aria-describedby="beatError">
+          <span class="symbol-input-hint">任意非空文本 · 最多 12 字符</span>
+        </div>
+        <p class="form-error" id="beatError" role="alert" hidden></p>
+        <div class="modal-actions">
+          <button class="btn btn--ghost" type="button" data-close-modal="beat">取消</button>
+          <button class="btn btn--ink" type="submit">加入待选区</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <!-- 粘贴整段歌词 -->
+  <div class="modal-layer" id="pasteModal" hidden>
+    <div class="modal-backdrop" data-close-modal="paste"></div>
+    <section class="modal-card modal-card--paste" role="dialog" aria-modal="true" aria-labelledby="pasteHeading">
+      <button class="modal-close" type="button" data-close-modal="paste" aria-label="关闭歌词粘贴">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
+      </button>
+      <span class="modal-kicker">整段粘贴</span>
+      <h2 id="pasteHeading">一次粘贴，按行排好。</h2>
+      <p class="modal-desc">默认<strong>只按换行符</strong>拆成完整行，不按标点自动拆分。<br>首尾空行会忽略，中间空行保留；粘贴内容接在现有歌词后，末尾的空白占位行会被替换。</p>
+      <form id="pasteForm" novalidate>
+        <label class="field-label" for="pasteInput">歌词文本</label>
+        <textarea id="pasteInput" rows="9" placeholder="把整段歌词粘贴到这里，每行一句…" spellcheck="false" autocomplete="off"></textarea>
+        <div class="paste-meta"><span id="pasteStats">0 行</span><span>最多 300 行 · 单行最多 160 字符</span></div>
+        <p class="form-error" id="pasteError" role="alert" hidden></p>
+        <div class="modal-actions">
+          <button class="btn btn--ghost" type="button" data-close-modal="paste">取消</button>
+          <button class="btn btn--ink" type="submit">排入编辑区</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <!-- 单行独立样式 -->
+  <div class="modal-layer" id="lineStyleModal" hidden>
+    <div class="modal-backdrop" data-close-modal="line"></div>
+    <section class="modal-card modal-card--line" role="dialog" aria-modal="true" aria-labelledby="lineStyleHeading">
+      <button class="modal-close" type="button" data-close-modal="line" aria-label="关闭行样式设置">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
+      </button>
+      <span class="modal-kicker">单行独立设置</span>
+      <h2 id="lineStyleHeading">让这一行，有自己的样子。</h2>
+      <p class="modal-desc" id="lineStyleDesc">打开时默认显示独立设置控件；当前状态见下方，单行独立样式始终优先于全局设置。</p>
+      <div class="line-style-status" id="lineStyleStatus" role="status">
+        <span class="line-style-status-main" id="lineStyleStatusText">当前使用：跟随全局</span>
+        <span class="line-style-status-hint" id="lineStyleStatusHint"></span>
+      </div>
+      <form id="lineStyleForm" novalidate>
+        <div class="line-mode-toggle" role="group" aria-label="这一行的样式模式">
+          <button type="button" class="mode-pill" data-line-mode="global" aria-pressed="false">跟随全局</button>
+          <button type="button" class="mode-pill" data-line-mode="custom" aria-pressed="false">独立设置这一行</button>
+        </div>
+        <div class="line-global-preview" id="lineGlobalPreview"></div>
+
+        <div class="line-custom-controls" id="lineCustomControls" hidden>
+          <div class="color-grid">
+            <div class="color-block" data-line-color-block="lyricColor">
+              <div class="color-head">
+                <label class="color-name" for="lineLyricColorHex">歌词颜色</label>
+                <input class="hex-field" id="lineLyricColorHex" data-line-color-hex="lyricColor" type="text" maxlength="7" autocomplete="off" spellcheck="false" aria-label="这一行的歌词颜色十六进制值">
+              </div>
+              <div class="swatch-row" data-line-swatches="lyricColor" role="group" aria-label="这一行的歌词预设颜色"></div>
+              <label class="color-picker">
+                <input id="lineLyricColorPicker" data-line-color-picker="lyricColor" type="color" value="#000000" aria-label="自定义这一行的歌词颜色">
+                <span>自定义颜色</span>
+              </label>
+            </div>
+            <div class="color-block" data-line-color-block="beatColor">
+              <div class="color-head">
+                <label class="color-name" for="lineBeatColorHex">鼓点颜色</label>
+                <input class="hex-field" id="lineBeatColorHex" data-line-color-hex="beatColor" type="text" maxlength="7" autocomplete="off" spellcheck="false" aria-label="这一行的鼓点颜色十六进制值">
+              </div>
+              <div class="swatch-row" data-line-swatches="beatColor" role="group" aria-label="这一行的鼓点预设颜色"></div>
+              <label class="color-picker">
+                <input id="lineBeatColorPicker" data-line-color-picker="beatColor" type="color" value="#000000" aria-label="自定义这一行的鼓点颜色">
+                <span>自定义颜色</span>
+              </label>
+            </div>
+          </div>
+          <div class="font-grid line-font-grid">
+            <div class="range-field">
+              <div class="range-head">
+                <label for="lineLyricFontRange">这一行的歌词字号</label>
+                <output class="range-value" id="lineLyricFontOutput" for="lineLyricFontRange">36<span>px</span></output>
+              </div>
+              <input id="lineLyricFontRange" data-line-font-range="lyricFontSize" type="range" min="10" max="50" step="1" value="36">
+              <div class="range-scale"><span>10</span><span>50</span></div>
+            </div>
+            <div class="range-field">
+              <div class="range-head">
+                <label for="lineBeatFontRange">这一行的鼓点字号</label>
+                <output class="range-value" id="lineBeatFontOutput" for="lineBeatFontRange">14<span>px</span></output>
+              </div>
+              <input id="lineBeatFontRange" data-line-font-range="beatFontSize" type="range" min="8" max="30" step="1" value="14">
+              <div class="range-scale"><span>8</span><span>30</span></div>
+            </div>
+          </div>
+        </div>
+
+        <p class="form-error" id="lineStyleError" role="alert" hidden></p>
+        <div class="modal-actions line-style-actions">
+          <button class="link-btn" id="restoreLineGlobalBtn" type="button">恢复跟随全局</button>
+          <span class="actions-spacer"></span>
+          <button class="btn btn--ghost" type="button" data-close-modal="line">取消</button>
+          <button class="btn btn--ink" type="submit">应用这一行</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <!-- 草稿箱 -->
+  <div class="modal-layer" id="draftsModal" hidden>
+    <div class="modal-backdrop" data-close-modal="drafts"></div>
+    <section class="modal-card modal-card--drafts" role="dialog" aria-modal="true" aria-labelledby="draftsHeading">
+      <button class="modal-close" type="button" data-close-modal="drafts" aria-label="关闭草稿箱">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
+      </button>
+      <span class="modal-kicker">草稿箱</span>
+      <h2 id="draftsHeading">把没写完的，先留在这里。</h2>
+      <p class="modal-desc">当前编辑会持续自动保存；存入草稿箱后可以命名、保留多份，并在下次打开时继续。加载草稿后继续编辑，会自动更新这份草稿。</p>
+
+      <div class="draft-current" id="draftCurrent">
+        <div class="draft-current-info">
+          <span class="draft-current-label">当前编辑</span>
+          <strong id="currentDraftTitle">尚未存入草稿箱</strong>
+          <span class="draft-current-meta" id="currentDraftMeta"></span>
+        </div>
+        <div class="draft-current-actions">
+          <button class="btn btn--clay btn--compact" id="saveCurrentDraftBtn" type="button">保存为草稿</button>
+          <button class="btn btn--outline btn--compact" id="saveAsDraftBtn" type="button">另存为新草稿</button>
+        </div>
+      </div>
+
+      <div class="draft-list-head">
+        <h3>已保存草稿 <span class="draft-list-count" id="draftListCount">0</span></h3>
+        <button class="text-link" id="newBlankDraftBtn" type="button">＋ 新建空白草稿</button>
+      </div>
+      <div class="draft-list" id="draftList"></div>
+      <p class="draft-empty" id="draftsEmpty">还没有保存的草稿。先点上方“保存为草稿”，留住当前编辑。</p>
+    </section>
+  </div>
+
+  <!-- 草稿命名 / 重命名 -->
+  <div class="modal-layer modal-layer--stacked" id="saveDraftModal" hidden>
+    <div class="modal-backdrop" data-close-modal="saveDraft"></div>
+    <section class="modal-card modal-card--small" role="dialog" aria-modal="true" aria-labelledby="saveDraftHeading">
+      <button class="modal-close" type="button" data-close-modal="saveDraft" aria-label="关闭草稿命名">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
+      </button>
+      <span class="modal-kicker">草稿命名</span>
+      <h2 id="saveDraftHeading">给这份草稿起个名字。</h2>
+      <p class="modal-desc" id="saveDraftDesc">保存后，当前编辑会与这份草稿关联；之后每次修改都会自动更新它。</p>
+      <form id="saveDraftForm" novalidate>
+        <label class="field-label" for="draftNameInput">草稿名称</label>
+        <div class="input-shell">
+          <input id="draftNameInput" type="text" maxlength="40" autocomplete="off" placeholder="例如：周末排练版">
+          <span class="char-count"><span id="draftNameCount">0</span>/40</span>
+        </div>
+        <p class="form-error" id="draftNameError" role="alert" hidden></p>
+        <div class="modal-actions">
+          <button class="btn btn--ghost" type="button" data-close-modal="saveDraft">取消</button>
+          <button class="btn btn--ink" id="saveDraftSubmitBtn" type="submit">保存草稿</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <!-- 全局设置 -->
+  <div class="modal-layer" id="settingsModal" hidden>
+    <div class="modal-backdrop" data-close-modal="settings"></div>
+    <section class="modal-card modal-card--settings" role="dialog" aria-modal="true" aria-labelledby="settingsModalHeading">
+      <header class="settings-head">
+        <div>
+          <span class="modal-kicker">全局排版设置</span>
+          <h2 id="settingsModalHeading">让成品更像你。</h2>
+        </div>
+        <button class="modal-close modal-close--static" type="button" data-close-modal="settings" aria-label="关闭设置">
+          <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
+        </button>
+      </header>
+
+      <form id="settingsForm" novalidate>
+        <div class="settings-content">
+          <p class="settings-lead">颜色和字号会直接反映在成品里。未单独设置的行跟随这里的全局设置；单行独立样式优先。每页内容过多时会自动适配，超出一页时会提示；也可以调低“每页行数”自动分到下一页。</p>
+
+          <section class="settings-group" aria-labelledby="colorGroupHeading">
+            <div class="settings-group-head">
+              <h3 id="colorGroupHeading">全局文字颜色</h3>
+              <p>预设色或自定义十六进制色值</p>
+            </div>
+            <div class="color-grid">
+              <div class="color-block" data-color-block="lyricColor">
+                <div class="color-head">
+                  <label class="color-name" for="lyricColorHex">歌词颜色</label>
+                  <input class="hex-field" id="lyricColorHex" data-color-hex="lyricColor" type="text" maxlength="7" autocomplete="off" spellcheck="false" aria-label="歌词颜色十六进制值">
+                </div>
+                <div class="swatch-row" data-swatches="lyricColor" role="group" aria-label="歌词预设颜色"></div>
+                <label class="color-picker">
+                  <input id="lyricColorPicker" data-color-picker="lyricColor" type="color" value="#000000" aria-label="自定义歌词颜色">
+                  <span>自定义颜色</span>
+                </label>
+              </div>
+              <div class="color-block" data-color-block="beatColor">
+                <div class="color-head">
+                  <label class="color-name" for="beatColorHex">鼓点颜色</label>
+                  <input class="hex-field" id="beatColorHex" data-color-hex="beatColor" type="text" maxlength="7" autocomplete="off" spellcheck="false" aria-label="鼓点颜色十六进制值">
+                </div>
+                <div class="swatch-row" data-swatches="beatColor" role="group" aria-label="鼓点预设颜色"></div>
+                <label class="color-picker">
+                  <input id="beatColorPicker" data-color-picker="beatColor" type="color" value="#000000" aria-label="自定义鼓点颜色">
+                  <span>自定义颜色</span>
+                </label>
+              </div>
+            </div>
+          </section>
+
+          <section class="settings-group" aria-labelledby="fontGroupHeading">
+            <div class="settings-group-head">
+              <h3 id="fontGroupHeading">全局字号</h3>
+              <p>标题随全局歌词颜色，字号自动保持层级；行独立样式可覆盖本行字号</p>
+            </div>
+            <div class="font-grid">
+              <div class="range-field">
+                <div class="range-head">
+                  <label for="lyricFontRange">歌词字号</label>
+                  <output class="range-value" id="lyricFontOutput" for="lyricFontRange">36<span>px</span></output>
+                </div>
+                <input id="lyricFontRange" data-font-range="lyricFontSize" type="range" min="10" max="50" step="1" value="36">
+                <div class="range-scale"><span>10</span><span>50</span></div>
+              </div>
+              <div class="range-field">
+                <div class="range-head">
+                  <label for="beatFontRange">鼓点字号</label>
+                  <output class="range-value" id="beatFontOutput" for="beatFontRange">14<span>px</span></output>
+                </div>
+                <input id="beatFontRange" data-font-range="beatFontSize" type="range" min="8" max="30" step="1" value="14">
+                <div class="range-scale"><span>8</span><span>30</span></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="settings-group" aria-labelledby="layoutGroupHeading">
+            <div class="settings-group-head">
+              <h3 id="layoutGroupHeading">A4 排版</h3>
+              <p>单栏或双栏并列；每页歌词下方紧跟对应鼓点</p>
+            </div>
+            <div class="layout-options" role="radiogroup" aria-labelledby="layoutGroupHeading">
+              <label class="layout-option">
+                <input type="radio" name="exportLayout" value="double" data-layout-radio>
+                <span class="layout-card">
+                  <span class="layout-mini layout-mini--double" aria-hidden="true">
+                    <span class="layout-mini-col"><i class="layout-mini-title"></i><i></i><i class="dot"></i><i></i><i class="dot"></i><i></i><i class="dot"></i></span>
+                    <span class="layout-mini-col"><i></i><i class="dot"></i><i></i><i class="dot"></i><i></i><i class="dot"></i><i class="short"></i></span>
+                  </span>
+                  <span class="layout-card-copy"><strong>双栏并列</strong><small>左右两栏，接近传统鼓谱<br>适合较长曲谱</small></span>
+                </span>
+              </label>
+              <label class="layout-option">
+                <input type="radio" name="exportLayout" value="single" data-layout-radio>
+                <span class="layout-card">
+                  <span class="layout-mini layout-mini--single" aria-hidden="true"><i class="layout-mini-title"></i><i></i><i class="dot"></i><i></i><i class="dot"></i><i></i><i class="dot"></i><i></i><i class="dot"></i></span>
+                  <span class="layout-card-copy"><strong>单栏排列</strong><small>通栏排版，行距更舒展<br>适合短谱或每页行数较少的内容</small></span>
+                </span>
+              </label>
+            </div>
+          </section>
+
+          <section class="settings-group" aria-labelledby="paginationGroupHeading">
+            <div class="settings-group-head">
+              <h3 id="paginationGroupHeading">分页</h3>
+              <p>每页最多容纳的完整行数；超出后自动排到下一页</p>
+            </div>
+            <div class="pagination-setting">
+              <div class="pagination-field-copy"><strong>每页行数</strong><span>双栏时左右两栏自动均衡分配本页行数</span></div>
+              <div class="stepper">
+                <button class="stepper-btn" id="rowsPerPageMinusBtn" type="button" aria-label="减少每页行数">−</button>
+                <input id="rowsPerPageInput" type="number" min="4" max="40" step="1" inputmode="numeric" value="24" aria-label="每页完整行数">
+                <button class="stepper-btn" id="rowsPerPagePlusBtn" type="button" aria-label="增加每页行数">+</button>
+              </div>
+            </div>
+            <p class="settings-note">默认每页 24 行，可设置 4–40 行。修改并应用后，编辑区和预览都会显示新的分页边界；分页设置随草稿保存。</p>
+          </section>
+
+          <section class="settings-group" aria-labelledby="creditGroupHeading">
+            <div class="settings-group-head">
+              <h3 id="creditGroupHeading">署名 <span class="optional">可选</span></h3>
+              <p>小字放在每页右上角，留空则不显示</p>
+            </div>
+            <label class="field-label" for="creditInput">署名文字</label>
+            <div class="input-shell">
+              <input id="creditInput" type="text" maxlength="24" autocomplete="off" placeholder="例如：编配 / 阿鼓">
+              <span class="char-count"><span id="creditCount">0</span>/24</span>
+            </div>
+          </section>
+
+          <p class="form-error settings-error" id="settingsError" role="alert" hidden></p>
+        </div>
+
+        <footer class="settings-footer">
+          <div class="settings-footer-links">
+            <button class="link-btn" id="resetStyleBtn" type="button">恢复默认全局样式</button>
+          </div>
+          <div class="settings-footer-actions">
+            <button class="btn btn--ghost" type="button" data-close-modal="settings">取消</button>
+            <button class="btn btn--ink" type="submit">应用设置</button>
+          </div>
+        </footer>
+      </form>
+    </section>
+  </div>
+
+  <!-- A4 多页预览与导出 -->
+  <div class="modal-layer" id="previewModal" hidden>
+    <div class="modal-backdrop" data-close-modal="preview"></div>
+    <section class="modal-card modal-card--preview" role="dialog" aria-modal="true" aria-labelledby="previewHeading">
+      <header class="preview-head">
+        <div class="preview-head-brand">
+          <span class="preview-head-dot" aria-hidden="true"></span>
+          <span>鼓谱工坊 <em>/</em> 导出预览</span>
+        </div>
+        <button class="modal-close modal-close--static" type="button" data-close-modal="preview" aria-label="关闭预览">
+          <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
+        </button>
+      </header>
+
+      <div class="preview-body">
+        <div class="preview-stage-wrap">
+          <div class="preview-stage" id="previewStage">
+            <canvas id="previewCanvas" width="2480" height="3508" aria-label="A4 成品预览画布"></canvas>
+            <div class="preview-overflow" id="previewOverflow" hidden>
+              <span class="overflow-icon" aria-hidden="true"><svg class="icon"><use href="#i-alert"></use></svg></span>
+              <span class="modal-kicker">无法排入一页 A4</span>
+              <h3>这一页还放不下。</h3>
+              <p id="previewOverflowText">请减少每页行数、缩短歌词，或调小字号后重试。</p>
+              <button class="btn btn--outline" id="overflowSettingsBtn" type="button">
+                <svg class="icon" aria-hidden="true"><use href="#i-sliders"></use></svg>
+                <span>去调整设置</span>
+              </button>
+            </div>
+          </div>
+          <div class="preview-pager" id="previewPager" hidden>
+            <button class="pager-btn" id="prevPageBtn" type="button" aria-label="上一页">
+              <svg class="icon" aria-hidden="true"><use href="#i-chevron-left"></use></svg><span>上一页</span>
+            </button>
+            <span class="page-indicator" id="pageIndicator" aria-live="polite">第 1 / 1 页</span>
+            <button class="pager-btn" id="nextPageBtn" type="button" aria-label="下一页">
+              <span>下一页</span><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
+            </button>
+          </div>
+          <p class="preview-footnote">A4 · 210 × 297 mm · 每页 2480 × 3508 px</p>
+        </div>
+
+        <aside class="preview-panel">
+          <span class="modal-kicker">导出预览</span>
+          <h2 id="previewHeading">成品，先看一眼。</h2>
+          <p class="preview-lead">确认每一页排版无误后，保存高清图片，或导出可直接转发、打印的 A4 PDF。</p>
+          <div class="preview-meta" id="previewMeta" aria-label="当前排版信息"></div>
+          <button class="preview-fullscreen-btn" id="fullscreenPreviewBtn" type="button">
+            <span class="preview-fullscreen-main"><svg class="icon" aria-hidden="true"><use href="#i-expand"></use></svg><span>全屏预览</span></span>
+            <span class="preview-fullscreen-hint">隐藏界面 · 适配屏幕</span>
+          </button>
+          <div class="preview-actions">
+            <button class="btn btn--ink btn--block" id="saveImageBtn" type="button" data-testid="save-image">
+              <span class="block-btn-main"><svg class="icon" aria-hidden="true"><use href="#i-image"></use></svg><span id="saveImageLabel">保存高清图片</span></span>
+              <span class="block-btn-sub" id="saveImageSub">PNG</span>
+            </button>
+            <button class="btn btn--outline btn--block" id="exportPdfBtn" type="button" data-testid="export-pdf">
+              <span class="block-btn-main"><svg class="icon" aria-hidden="true"><use href="#i-file"></use></svg><span id="exportPdfLabel">导出单页 PDF</span></span>
+              <span class="block-btn-sub" id="exportPdfSub">A4</span>
+            </button>
+          </div>
+          <button class="preview-current-btn" id="saveCurrentPageBtn" type="button" hidden>仅保存当前第 1 页 PNG</button>
+          <p class="preview-hint" id="previewHint">图片为白底高清 PNG；PDF 为单页 A4，可直接转发、打印或保存。</p>
+          <button class="text-link" id="previewEditBtn" type="button">返回继续修改</button>
+        </aside>
+      </div>
+    </section>
+  </div>
+
+  <!-- 全屏预览：使用 Fullscreen API；不可用/被拒绝时同一遮罩层兜底 -->
+  <div class="fullscreen-preview" id="fullscreenPreview" hidden role="dialog" aria-modal="true" aria-labelledby="fsTitle">
+    <header class="fs-toolbar">
+      <span class="fs-title" id="fsTitle">全屏预览</span>
+      <span class="fs-page-indicator" id="fsPageIndicator" aria-live="polite">第 1 / 1 页</span>
+      <div class="fs-controls" role="group" aria-label="全屏预览控制">
+        <button class="fs-btn fs-btn--icon" id="fsPrevBtn" type="button" aria-label="上一页" title="上一页">‹</button>
+        <button class="fs-btn fs-btn--icon" id="fsZoomOutBtn" type="button" aria-label="缩小" title="缩小">−</button>
+        <button class="fs-btn fs-btn--fit" id="fsFitBtn" type="button" title="适应屏幕并重置缩放">适应屏幕 <span id="fsZoomLabel">100%</span></button>
+        <button class="fs-btn fs-btn--icon" id="fsZoomInBtn" type="button" aria-label="放大" title="放大">＋</button>
+        <button class="fs-btn fs-btn--icon" id="fsNextBtn" type="button" aria-label="下一页" title="下一页">›</button>
+        <button class="fs-btn fs-btn--exit" id="fsExitBtn" type="button">退出全屏</button>
+      </div>
+    </header>
+    <div class="fs-stage" id="fsStage">
+      <div class="fs-page" id="fsPageWrap">
+        <canvas id="fsCanvas" width="2480" height="3508" aria-label="全屏曲谱页面"></canvas>
+      </div>
+    </div>
+    <p class="fs-footnote" id="fsFootnote">每页的分页边界、歌词与鼓点样式均为最终生效效果；放大后可滚动查看细节。</p>
+  </div>
+
+  <!-- 通用确认 -->
+  <div class="modal-layer modal-layer--stacked" id="confirmModal" hidden>
+    <div class="modal-backdrop" data-confirm-cancel></div>
+    <section class="modal-card modal-card--small modal-card--confirm" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmMessage">
+      <span class="confirm-icon" id="confirmIcon" aria-hidden="true"><svg class="icon"><use href="#i-trash"></use></svg></span>
+      <h2 id="confirmTitle">确认操作</h2>
+      <p class="modal-desc" id="confirmMessage"></p>
+      <div class="modal-actions">
+        <button class="btn btn--ghost" id="confirmCancelBtn" type="button">取消</button>
+        <button class="btn btn--danger" id="confirmOkBtn" type="button">确认</button>
+      </div>
+    </section>
+  </div>
+
+  <noscript>
+    <div class="noscript-note">这个离线应用需要启用 JavaScript 才能编辑和导出曲谱。</div>
+  </noscript>
+
+  <!-- 全部脚本本地化：无 CDN、无在线字体、无网络请求 -->
+  <script src="vendor/score-core.js"></script>
+  <script src="vendor/pdf.js"></script>
+  <script src="vendor/zip.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
