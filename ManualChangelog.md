@@ -1,6 +1,6 @@
 # 手动更改记录
 
-## v2.1 手动调整
+## v2.1.1 手动调整
 
 - style.css：给beat-bubble添加不透明度
 - index.html：

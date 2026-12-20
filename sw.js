@@ -2,7 +2,7 @@
  * 鼓谱工坊 · 离线缓存 Service Worker
  * 仅缓存应用自身的静态文件；不发起任何第三方请求，也不缓存用户曲谱到网络。
  */
-const CACHE_NAME = 'drumscore-offline-v2.1.0';
+const CACHE_NAME = 'drumscore-offline-v2.1.1';
 const APP_SHELL = [
   './',
   './index.html',
