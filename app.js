@@ -114,6 +114,7 @@
   const exportCanvas = document.createElement('canvas');
   const prefersReducedMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
+
   /* =======================================================
      通用辅助
      ======================================================= */
@@ -3016,7 +3017,30 @@
       event.preventDefault(); first.focus();
     }
   }
+ 
+ /* =======================================================
+     v2.1.1 Manual edit：增加曲谱编辑区返回顶部功能
+     ======================================================= */
+	function showBackToTopBtn(btn, scroller) {
+		btn.classList.toggle('show', scroller.scrollTop > 240);
+	}
 
+	function toTop(scroller) {
+		const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+		if (scroller) scroller.scrollTo({ top: 0, behavior });
+		window.scrollTo({ top: 0, behavior });
+	}
+
+	function backToTop() {
+		const backToTopBtn = document.getElementById('backToTopBtn');
+		const scoreScroller =document.querySelector('.score-scroll');
+		scoreScroller.addEventListener('scroll', (e) => showBackToTopBtn(backToTopBtn, scoreScroller), { passive: true });
+		backToTopBtn.addEventListener('click', (e) => {
+			e.preventDefault();
+			e.stopPropagation();
+			toTop(scoreScroller);
+		});
+	}
   /* =======================================================
      事件绑定、SW 注册与启动
      ======================================================= */
@@ -3268,6 +3292,8 @@
     tryReleaseLandscapeLockForTablet();
     if (isPhoneSizedDevice() && isStandalonePwa()) attemptLandscapeLock();
 
+		//v.2.1.1 Manual edit：增加曲谱编辑区返回顶部按钮
+		backToTop()
     // 自动化测试与调试的只读/受控入口；日常使用不依赖它。
     window.__DRUMSCORE_DEBUG__ = {
       getScore: () => cloneJson(state.score),
@@ -3316,6 +3342,8 @@
       }
     };
   }
-
-  init();
+	
+	init();
+	
 })();
+

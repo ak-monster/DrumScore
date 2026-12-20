@@ -16,6 +16,7 @@
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="stylesheet" href="styles.css">
 </head>
+
 <body>
   <svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
@@ -136,6 +137,9 @@
         <div class="score-scroll" id="scoreScroll" tabindex="-1">
           <div class="score-list" id="scoreList" aria-live="polite"></div>
         </div>
+				
+				<!--Manual edit：增加返回顶部按钮-->
+				<button id="backToTopBtn" class="back-to-top" aria-label="回到顶部" title="回到顶部">↑</button>
       </section>
 
       <aside class="palette-pane" id="palettePane" aria-label="鼓点选择区">
@@ -332,10 +336,10 @@
             <div class="range-field">
               <div class="range-head">
                 <label for="lineBeatFontRange">这一行的鼓点字号</label>
-                <output class="range-value" id="lineBeatFontOutput" for="lineBeatFontRange">14<span>px</span></output>
+                <output class="range-value" id="lineBeatFontOutput" for="lineBeatFontRange">30<span>px</span></output>
               </div>
-              <input id="lineBeatFontRange" data-line-font-range="beatFontSize" type="range" min="8" max="30" step="1" value="14">
-              <div class="range-scale"><span>8</span><span>30</span></div>
+              <input id="lineBeatFontRange" data-line-font-range="beatFontSize" type="range" min="8" max="45" step="1" value="30">
+              <div class="range-scale"><span>8</span><span>45</span></div>
             </div>
           </div>
         </div>
@@ -414,8 +418,8 @@
     <section class="modal-card modal-card--settings" role="dialog" aria-modal="true" aria-labelledby="settingsModalHeading">
       <header class="settings-head">
         <div>
-          <span class="modal-kicker">全局排版设置</span>
-          <h2 id="settingsModalHeading">让成品更像你。</h2>
+
+          <h2 id="settingsModalHeading">全局排版设置</h2>
         </div>
         <button class="modal-close modal-close--static" type="button" data-close-modal="settings" aria-label="关闭设置">
           <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
@@ -424,8 +428,7 @@
 
       <form id="settingsForm" novalidate>
         <div class="settings-content">
-          <p class="settings-lead">颜色和字号会直接反映在成品里。未单独设置的行跟随这里的全局设置；单行独立样式优先。每页内容过多时会自动适配，超出一页时会提示；也可以调低“每页行数”自动分到下一页。</p>
-
+          <p class="settings-lead">Tips：颜色和字号会直接反映在成品里。未单独设置的行跟随这里的全局设置；单行独立样式优先。每页内容过多时会自动适配，超出一页时会提示；也可以调低“每页行数”自动分到下一页。</p>
           <section class="settings-group" aria-labelledby="colorGroupHeading">
             <div class="settings-group-head">
               <h3 id="colorGroupHeading">全局文字颜色</h3>
@@ -474,10 +477,10 @@
               <div class="range-field">
                 <div class="range-head">
                   <label for="beatFontRange">鼓点字号</label>
-                  <output class="range-value" id="beatFontOutput" for="beatFontRange">14<span>px</span></output>
+                  <output class="range-value" id="beatFontOutput" for="beatFontRange">30<span>px</span></output>
                 </div>
-                <input id="beatFontRange" data-font-range="beatFontSize" type="range" min="8" max="30" step="1" value="14">
-                <div class="range-scale"><span>8</span><span>30</span></div>
+                <input id="beatFontRange" data-font-range="beatFontSize" type="range" min="8" max="45" step="1" value="30">
+                <div class="range-scale"><span>8</span><span>45</span></div>
               </div>
             </div>
           </section>
